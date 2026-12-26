@@ -1,0 +1,40 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measurements:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test --package-path ScanKit
+  phone:
+    # RoomPlan only exists in builds for a real iPhone, so this is what checks the LiDAR code.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen --spec App/project.yml
+      - run: xcodebuild build -project App/HomeScan.xcodeproj -scheme HomeScan -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
+  screens:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen --spec App/project.yml
+      - name: Test on a simulated iPhone
+        run: |
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("^iPhone [0-9]+ Pro$"))] | last | .udid')
+          xcodebuild test -project App/HomeScan.xcodeproj -scheme HomeScan -destination "id=$phone" -resultBundlePath result.xcresult -quiet
+      - if: always()
+        run: xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots

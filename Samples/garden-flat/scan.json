@@ -1,0 +1,477 @@
+{
+  "createdAt": "2026-12-26T12:00:00Z",
+  "device": {
+    "lidar": true,
+    "model": "iPhone18,1",
+    "system": "iOS 26.2"
+  },
+  "format": "home-scan",
+  "id": "BDBDFCCC-C668-56F6-959B-46A6E14A9AFC",
+  "name": "Garden flat",
+  "photos": [],
+  "rooms": [
+    {
+      "id": "B3331520-9665-50C9-BA60-09639C769F2E",
+      "kind": "living",
+      "name": "Living room",
+      "shape": {
+        "ceiling": 2.6,
+        "floor": 0.0,
+        "method": "lidar",
+        "objects": [
+          {
+            "center": [0.6, 2.0, 0.4],
+            "id": "BA10BC79-7C0C-50E4-B79B-4FA3C5BC97FE",
+            "kind": "sofa",
+            "size": [2.2, 0.95, 0.8],
+            "turn": 90
+          },
+          {
+            "center": [2.0, 2.0, 0.21],
+            "id": "8C2688BB-7459-561F-8478-5D8768BA9B2E",
+            "kind": "table",
+            "size": [1.1, 0.6, 0.42],
+            "turn": 90
+          },
+          {
+            "center": [5.1, 2.0, 1.275],
+            "id": "3929D129-83F8-5AD3-90E7-D6956FA19A19",
+            "kind": "television",
+            "size": [1.3, 0.08, 0.75],
+            "turn": 270
+          },
+          {
+            "center": [4.95, 2.0, 0.275],
+            "id": "3CD1E0DE-4117-5AC4-B1E1-D468C3F85B8A",
+            "kind": "storage",
+            "size": [1.7, 0.42, 0.55],
+            "turn": 270
+          },
+          {
+            "center": [2.2, 0.75, 0.4],
+            "id": "6041213C-A2F8-5603-9E1F-693CAD453489",
+            "kind": "chair",
+            "size": [0.75, 0.75, 0.8],
+            "turn": 180
+          }
+        ],
+        "openings": [
+          {
+            "bottom": 0.5,
+            "end": [2.5, 0.0],
+            "id": "E0CACDD4-6486-5DB2-9D3A-0620D925EC78",
+            "kind": "window",
+            "start": [0.7, 0.0],
+            "top": 2.2,
+            "wall": 0
+          },
+          {
+            "bottom": 0,
+            "end": [4.2, 0.0],
+            "id": "E89501D6-941A-5287-B375-7AB36359A3D6",
+            "kind": "door",
+            "start": [3.3, 0.0],
+            "top": 2.1,
+            "wall": 0
+          },
+          {
+            "bottom": 0,
+            "end": [3.9, 4.2],
+            "id": "A8F9C2A1-0207-5189-B354-50385C4EF4AA",
+            "kind": "opening",
+            "start": [4.9, 4.2],
+            "top": 2.3,
+            "wall": 2
+          },
+          {
+            "bottom": 0,
+            "end": [0.9, 4.2],
+            "id": "85675C95-B2B3-55E7-9524-17215B01D7F9",
+            "kind": "opening",
+            "start": [2.9, 4.2],
+            "top": 2.3,
+            "wall": 2
+          }
+        ],
+        "outline": [
+          [0, 0],
+          [5.2, 0],
+          [5.2, 4.2],
+          [0, 4.2]
+        ],
+        "story": 0
+      },
+      "status": "scanned"
+    },
+    {
+      "id": "CE099CB0-A34E-5005-8696-EB5E1DEFC95B",
+      "kind": "kitchen",
+      "name": "Kitchen",
+      "shape": {
+        "ceiling": 2.6,
+        "floor": 0.0,
+        "method": "lidar",
+        "objects": [
+          {
+            "center": [3.25, 5.4, 0.9],
+            "id": "FD97A94B-18A8-5601-82A8-D16780FFBCDB",
+            "kind": "refrigerator",
+            "size": [0.75, 0.7, 1.8],
+            "turn": 270
+          },
+          {
+            "center": [0.31, 6.75, 0.45],
+            "id": "18FA4488-48F7-534D-AFB5-4E14A196BCCF",
+            "kind": "storage",
+            "size": [2.7, 0.62, 0.9],
+            "turn": 90
+          },
+          {
+            "center": [1.7, 7.89, 0.82],
+            "id": "46EACDE6-9900-5F66-826C-4EDE24A9064D",
+            "kind": "sink",
+            "size": [0.8, 0.55, 0.2],
+            "turn": 0
+          },
+          {
+            "center": [3.29, 6.4, 0.45],
+            "id": "FB94412E-CC5D-5155-87C9-5601D81E1185",
+            "kind": "stove",
+            "size": [0.76, 0.62, 0.9],
+            "turn": 270
+          },
+          {
+            "center": [1.9, 5.9, 0.37],
+            "id": "1649429D-FB19-54B8-8218-F28AF0F91468",
+            "kind": "table",
+            "size": [1.3, 0.8, 0.74],
+            "turn": 0
+          },
+          {
+            "center": [1.6, 5.25, 0.425],
+            "id": "83975558-ABBE-5202-BE3D-43E921D04C9E",
+            "kind": "chair",
+            "size": [0.45, 0.5, 0.85],
+            "turn": 180
+          },
+          {
+            "center": [2.2, 5.25, 0.425],
+            "id": "DFB2FFB4-AEA9-5CFB-84FF-9CFAD14E5BB4",
+            "kind": "chair",
+            "size": [0.45, 0.5, 0.85],
+            "turn": 180
+          },
+          {
+            "center": [1.6, 6.55, 0.425],
+            "id": "ED9386CA-DE84-5FA1-9EE8-7B5D15E60A20",
+            "kind": "chair",
+            "size": [0.45, 0.5, 0.85],
+            "turn": 0
+          },
+          {
+            "center": [2.2, 6.55, 0.425],
+            "id": "501EDA20-E3C6-5D0B-BAA3-2BE7AFC0E30C",
+            "kind": "chair",
+            "size": [0.45, 0.5, 0.85],
+            "turn": 0
+          }
+        ],
+        "openings": [
+          {
+            "bottom": 0,
+            "end": [2.9, 4.32],
+            "id": "2C958A54-11B5-5E63-9FF1-31901FA5FC14",
+            "kind": "opening",
+            "start": [0.9, 4.32],
+            "top": 2.3,
+            "wall": 0
+          },
+          {
+            "bottom": 1.05,
+            "end": [1.0, 8.2],
+            "id": "7AF4A400-4DEA-528C-9EC1-4068A82FD8F0",
+            "kind": "window",
+            "start": [2.4, 8.2],
+            "top": 2.1,
+            "wall": 2
+          }
+        ],
+        "outline": [
+          [0, 4.32],
+          [3.6, 4.32],
+          [3.6, 8.2],
+          [0, 8.2]
+        ],
+        "story": 0
+      },
+      "status": "scanned"
+    },
+    {
+      "id": "8E04F532-2C51-5814-9BCD-F6BA3D6F5101",
+      "kind": "hall",
+      "name": "Hallway",
+      "shape": {
+        "ceiling": 2.6,
+        "floor": 0.0,
+        "method": "lidar",
+        "objects": [],
+        "openings": [
+          {
+            "bottom": 0,
+            "end": [4.9, 4.32],
+            "id": "EC266F6F-4F14-5084-913A-59959610CC59",
+            "kind": "opening",
+            "start": [3.9, 4.32],
+            "top": 2.3,
+            "wall": 0
+          },
+          {
+            "bottom": 0,
+            "end": [6.92, 4.32],
+            "id": "CF0F296F-670D-5915-AFC1-706DFF7C834B",
+            "kind": "door",
+            "start": [6.12, 4.32],
+            "top": 2.05,
+            "wall": 0
+          },
+          {
+            "bottom": 0,
+            "end": [8.0, 5.4],
+            "id": "18A3A564-C86C-5E7E-9C36-4DC84467D9AF",
+            "kind": "door",
+            "start": [8.8, 5.4],
+            "top": 2.05,
+            "wall": 2
+          },
+          {
+            "bottom": 0,
+            "end": [5.5, 5.4],
+            "id": "BA086074-5643-567C-B489-242DE71E8AF5",
+            "kind": "door",
+            "start": [6.3, 5.4],
+            "top": 2.05,
+            "wall": 2
+          },
+          {
+            "bottom": 0,
+            "end": [3.9, 8.2],
+            "id": "8067AD90-DEBD-501E-AB13-5D0A1002C1DF",
+            "kind": "door",
+            "start": [4.8, 8.2],
+            "top": 2.1,
+            "wall": 4
+          },
+          {
+            "bottom": 0,
+            "end": [9.2, 5.26],
+            "id": "9EF85ED7-12A5-59BE-ACDD-C770594D8795",
+            "kind": "door",
+            "start": [9.2, 4.46],
+            "top": 2.05,
+            "wall": 1
+          }
+        ],
+        "outline": [
+          [3.72, 4.32],
+          [9.2, 4.32],
+          [9.2, 5.4],
+          [5.0, 5.4],
+          [5.0, 8.2],
+          [3.72, 8.2]
+        ],
+        "story": 0
+      },
+      "status": "scanned"
+    },
+    {
+      "id": "31244949-B4C7-5A87-B6DD-1A8E7459E4FA",
+      "kind": "bedroom",
+      "name": "Bedroom 1",
+      "shape": {
+        "ceiling": 2.6,
+        "floor": 0.0,
+        "method": "lidar",
+        "objects": [
+          {
+            "center": [8.15, 1.9, 0.3],
+            "id": "7EEB48BB-6B5D-527B-B3A3-067ACCC60AA5",
+            "kind": "bed",
+            "size": [1.65, 2.1, 0.6],
+            "turn": 270
+          },
+          {
+            "center": [8.95, 0.75, 0.25],
+            "id": "9AF97873-C5B4-5A4B-A0BD-A3545DA21EC9",
+            "kind": "table",
+            "size": [0.45, 0.4, 0.5],
+            "turn": 270
+          },
+          {
+            "center": [8.95, 3.05, 0.25],
+            "id": "071BC5EA-E695-5E87-8EBA-23249B3D4C11",
+            "kind": "table",
+            "size": [0.45, 0.4, 0.5],
+            "turn": 270
+          },
+          {
+            "center": [5.6, 1.4, 1.1],
+            "id": "91029A0D-5CC2-5D79-8B7E-4D4CF03D57DC",
+            "kind": "storage",
+            "size": [1.8, 0.55, 2.2],
+            "turn": 90
+          }
+        ],
+        "openings": [
+          {
+            "bottom": 0.8,
+            "end": [8.12, 0.0],
+            "id": "5C68F3FB-C16B-58F8-A341-9BDA339B042F",
+            "kind": "window",
+            "start": [6.32, 0.0],
+            "top": 2.2,
+            "wall": 0
+          },
+          {
+            "bottom": 0,
+            "end": [6.12, 4.2],
+            "id": "4FCBA26A-3674-55F2-82E9-4F683F17C55E",
+            "kind": "door",
+            "start": [6.92, 4.2],
+            "top": 2.05,
+            "wall": 2
+          }
+        ],
+        "outline": [
+          [5.32, 0],
+          [9.2, 0],
+          [9.2, 4.2],
+          [5.32, 4.2]
+        ],
+        "story": 0
+      },
+      "status": "scanned"
+    },
+    {
+      "id": "A70D97B9-55A3-5DC5-B9C0-3288B93CDB57",
+      "kind": "bathroom",
+      "name": "Bathroom",
+      "shape": {
+        "ceiling": 2.6,
+        "floor": 0.0,
+        "method": "lidar",
+        "objects": [
+          {
+            "center": [5.5, 7.0, 0.275],
+            "id": "C7DB4D00-9663-5069-9152-727749D18359",
+            "kind": "bathtub",
+            "size": [1.7, 0.75, 0.55],
+            "turn": 90
+          },
+          {
+            "center": [6.65, 7.6, 0.38],
+            "id": "98794A0D-1C61-5954-AFD9-37844913DA28",
+            "kind": "toilet",
+            "size": [0.4, 0.68, 0.76],
+            "turn": 270
+          },
+          {
+            "center": [6.72, 6.6, 0.78],
+            "id": "CE2FC384-2C59-55FA-A461-37AED0ED0103",
+            "kind": "sink",
+            "size": [0.6, 0.48, 0.2],
+            "turn": 270
+          }
+        ],
+        "openings": [
+          {
+            "bottom": 1.4,
+            "end": [5.7, 8.2],
+            "id": "BC923F80-2A4C-585D-87CF-27155533B00A",
+            "kind": "window",
+            "start": [6.4, 8.2],
+            "top": 2.1,
+            "wall": 2
+          },
+          {
+            "bottom": 0,
+            "end": [6.3, 5.52],
+            "id": "4A56FEF0-A41E-5011-96FE-17DA7E8ADEAF",
+            "kind": "door",
+            "start": [5.5, 5.52],
+            "top": 2.05,
+            "wall": 0
+          }
+        ],
+        "outline": [
+          [5.12, 5.52],
+          [7.0, 5.52],
+          [7.0, 8.2],
+          [5.12, 8.2]
+        ],
+        "story": 0
+      },
+      "status": "scanned"
+    },
+    {
+      "id": "61C19902-C098-5F55-8465-548378480CDB",
+      "kind": "bedroom",
+      "name": "Bedroom 2",
+      "shape": {
+        "ceiling": 2.6,
+        "floor": 0.0,
+        "method": "lidar",
+        "objects": [
+          {
+            "center": [9.1, 7.1, 0.275],
+            "id": "62F48A9B-8EBD-5008-985A-09E5F2145FAD",
+            "kind": "bed",
+            "size": [1.4, 2.0, 0.55],
+            "turn": 0
+          },
+          {
+            "center": [7.4, 7.2, 1.05],
+            "id": "AFB98C54-076E-5D67-A4DF-4F094174EDBF",
+            "kind": "storage",
+            "size": [1.6, 0.5, 2.1],
+            "turn": 90
+          }
+        ],
+        "openings": [
+          {
+            "bottom": 0.8,
+            "end": [10.6, 7.52],
+            "id": "99CC45BD-8CC4-584D-B3A6-F6C7A729F1EE",
+            "kind": "window",
+            "start": [10.6, 6.12],
+            "top": 2.2,
+            "wall": 1
+          },
+          {
+            "bottom": 0,
+            "end": [8.8, 5.52],
+            "id": "15FC9843-9913-53FB-BBFF-091B88D42694",
+            "kind": "door",
+            "start": [8.0, 5.52],
+            "top": 2.05,
+            "wall": 0
+          }
+        ],
+        "outline": [
+          [7.12, 5.52],
+          [10.6, 5.52],
+          [10.6, 8.2],
+          [7.12, 8.2]
+        ],
+        "story": 0
+      },
+      "status": "scanned"
+    },
+    {
+      "id": "ECEA4ABF-FB9B-528C-93EB-298707563152",
+      "kind": "laundry",
+      "name": "Laundry",
+      "status": "closed"
+    }
+  ],
+  "version": 1
+}
