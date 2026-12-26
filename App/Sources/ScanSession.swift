@@ -16,7 +16,7 @@ final class ScanSession: NSObject, ObservableObject {
         case poor(String)
     }
 
-    static let hasLidar = ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh)
+    nonisolated static let hasLidar = ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh)
 
     @Published private(set) var tracking = Tracking.starting
     @Published private(set) var photos: [Photo] = []

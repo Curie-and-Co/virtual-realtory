@@ -183,12 +183,13 @@ private struct CornerOverlay: UIViewRepresentable {
     }
 
     private func bar(from a: SCNVector3, to b: SCNVector3) -> SCNNode {
-        let way = SIMD3(b) - SIMD3(a)
+        let from = SIMD3<Float>(a.x, a.y, a.z), to = SIMD3<Float>(b.x, b.y, b.z)
+        let way = to - from
         let tube = SCNCylinder(radius: 0.008, height: CGFloat(simd_length(way)))
         tube.materials = [paint]
         let node = SCNNode(geometry: tube)
-        node.simdPosition = (SIMD3(a) + SIMD3(b)) / 2
-        if simd_length(way) > 0 { node.simdOrientation = simd_quatf(from: SIMD3(0, 1, 0), to: simd_normalize(way)) }
+        node.simdPosition = (from + to) / 2
+        if simd_length(way) > 0 { node.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: simd_normalize(way)) }
         return node
     }
 }
