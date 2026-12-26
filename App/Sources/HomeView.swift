@@ -150,7 +150,6 @@ private struct RoomSheet: View {
                         LabeledContent("Doors and windows", value: "\(shape.openings.count)")
                     }
                 }
-                Section("Name") { TextField("Name", text: $name) }
                 Section {
                     Button(room.shape == nil ? "Scan this room" : "Scan again", systemImage: "viewfinder") {
                         scan(room)
@@ -168,12 +167,13 @@ private struct RoomSheet: View {
                 } footer: {
                     Text("With the door closed, buyers see the room's name but cannot walk in.")
                 }
+                Section("Name") { TextField("Name", text: $name) }
             }
             .navigationTitle(room.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(room.shape == nil ? [.medium, .large] : [.large])
         .onAppear { name = room.name }
         .onDisappear {
             let trimmed = name.trimmingCharacters(in: .whitespaces)

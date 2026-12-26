@@ -24,11 +24,8 @@ jobs:
       - run: .github/scripts/project.sh
       - run: xcodebuild build -project App/HomeScan.xcodeproj -scheme HomeScan -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
   screens:
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26, macos-26-intel]
-    runs-on: ${{ matrix.mac }}
+    # Apple silicon, because the simulator takes over ten minutes to start on Intel.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
       - run: .github/scripts/project.sh
@@ -40,10 +37,12 @@ jobs:
           xcodebuild build-for-testing -project App/HomeScan.xcodeproj -scheme HomeScan -destination "id=$phone" -quiet
           xcrun simctl bootstatus "$phone" > /dev/null
           xcodebuild test-without-building -project App/HomeScan.xcodeproj -scheme HomeScan -destination "id=$phone" -parallel-testing-enabled NO -resultBundlePath result.xcresult -quiet
+      - if: failure()
+        run: xcrun xcresulttool get test-results summary --path result.xcresult
       - if: always()
         run: xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
       - if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: screenshots-${{ matrix.mac }}
+          name: screenshots
           path: screenshots
