@@ -21,13 +21,13 @@ jobs:
     runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
-      - run: brew install xcodegen && xcodegen --spec App/project.yml
+      - run: .github/scripts/project.sh
       - run: xcodebuild build -project App/HomeScan.xcodeproj -scheme HomeScan -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
   screens:
     runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
-      - run: brew install xcodegen && xcodegen --spec App/project.yml
+      - run: .github/scripts/project.sh
       - name: Test on a simulated iPhone
         run: |
           phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("^iPhone [0-9]+ Pro$"))] | last | .udid')

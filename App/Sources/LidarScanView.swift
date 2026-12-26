@@ -3,6 +3,7 @@ import SwiftUI
 
 #if !targetEnvironment(simulator)
 import RoomPlan
+import simd
 
 /// Scans a room with Apple's RoomPlan. Walls appear as the person looks around.
 struct LidarScanView: View {

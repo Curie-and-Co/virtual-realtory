@@ -76,7 +76,7 @@ struct ScanRoomView: View {
             if case let .poor(advice) = session.tracking {
                 Text(advice)
             } else {
-                Text(returning ? "PlanPoint your phone where you scanned before, so the next room lines up with it." : "Your phone is finding its place. This takes a few seconds.")
+                Text(returning ? "Point your phone where you scanned before, so the next room lines up with it." : "Your phone is finding its place. This takes a few seconds.")
             }
         }
         .background(.background)

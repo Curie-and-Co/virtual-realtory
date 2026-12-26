@@ -1,5 +1,6 @@
 import ARKit
 import SceneKit
+import simd
 import ScanKit
 import SwiftUI
 

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Makes the Xcode project. Downloads XcodeGen, since Homebrew compiles it from source on Intel Macs, which takes over 15 minutes.
+set -euo pipefail
+cd "$RUNNER_TEMP"
+curl -sfLo xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xcodegen.zip" | shasum -a 256 -c
+unzip -q xcodegen.zip
+xcodegen/bin/xcodegen --spec "$GITHUB_WORKSPACE/App/project.yml"
