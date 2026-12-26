@@ -151,14 +151,14 @@ private struct CornerOverlay: UIViewRepresentable {
         guard let trace else { return }
         let outline = SCNNode()
         outline.name = "outline"
-        let place = { (p: Point, z: Double) in SCNVector3(Float(p.x), Float(z), Float(-p.y)) }
+        let place = { (p: PlanPoint, z: Double) in SCNVector3(Float(p.x), Float(z), Float(-p.y)) }
         let corners = trace.shape?.outline ?? trace.corners
         for corner in corners { outline.addChildNode(dot(at: place(corner, trace.floor))) }
         for (a, b) in zip(corners, corners.dropFirst()) { outline.addChildNode(bar(from: place(a, trace.floor), to: place(b, trace.floor))) }
         if let shape = trace.shape {
             outline.addChildNode(bar(from: place(corners.last!, trace.floor), to: place(corners[0], trace.floor)))
             for opening in shape.openings {
-                let frame = [(opening.start, opening.bottom), (opening.end, opening.bottom), (opening.end, opening.top), (opening.start, opening.top)].map(place)
+                let frame = [(opening.start, opening.bottom), (opening.end, opening.bottom), (opening.end, opening.top), (opening.start, opening.top)].map { place($0, $1) }
                 for i in 0 ..< 4 { outline.addChildNode(bar(from: frame[i], to: frame[(i + 1) % 4])) }
             }
         }

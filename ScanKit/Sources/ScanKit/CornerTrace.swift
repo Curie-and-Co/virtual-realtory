@@ -13,10 +13,10 @@ public struct CornerTrace {
 
     public let floor: Double
     public private(set) var step = Step.corners
-    public private(set) var corners: [Point] = []
+    public private(set) var corners: [PlanPoint] = []
     public private(set) var shape: RoomShape?
     /// The first corner of a door or window that still needs its second.
-    public private(set) var firstMark: (wall: Int, point: Point, height: Double)?
+    public private(set) var firstMark: (wall: Int, point: PlanPoint, height: Double)?
 
     public init(floor: Double) { self.floor = floor }
 
@@ -38,8 +38,8 @@ public struct CornerTrace {
             }
             corners.append(point)
         case .ceiling:
-            let eye = Point(ray.from.x, ray.from.y), way = Point(ray.way.x, ray.way.y)
-            let off = { (corner: Point) in abs(atan2(way.cross(corner - eye), way.dot(corner - eye))) }
+            let eye = PlanPoint(ray.from.x, ray.from.y), way = PlanPoint(ray.way.x, ray.way.y)
+            let off = { (corner: PlanPoint) in abs(atan2(way.cross(corner - eye), way.dot(corner - eye))) }
             guard let corner = shape?.outline.min(by: { off($0) < off($1) }), off(corner) < 0.12, let height = ray.height(above: corner) else {
                 throw Problem.pointAtCorner
             }
@@ -85,7 +85,7 @@ public struct CornerTrace {
         step = .ceiling
     }
 
-    private func crosses(from a: Point, to b: Point, skippingFirst: Bool) -> Bool {
+    private func crosses(from a: PlanPoint, to b: PlanPoint, skippingFirst: Bool) -> Bool {
         let walls = zip(corners, corners.dropFirst()).dropLast().dropFirst(skippingFirst ? 1 : 0)
         return walls.contains { c, d in
             (b - a).cross(c - a) * (b - a).cross(d - a) < 0 && (d - c).cross(a - c) * (d - c).cross(b - c) < 0

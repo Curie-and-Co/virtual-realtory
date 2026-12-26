@@ -16,14 +16,15 @@ jobs:
       - uses: actions/checkout@v5
       - run: swift test --package-path ScanKit
   phone:
+    # Intel, because GitHub's newer Macs are often all in use and the job is then dropped.
     # RoomPlan only exists in builds for a real iPhone, so this is what checks the LiDAR code.
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen && xcodegen --spec App/project.yml
       - run: xcodebuild build -project App/HomeScan.xcodeproj -scheme HomeScan -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
   screens:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen && xcodegen --spec App/project.yml

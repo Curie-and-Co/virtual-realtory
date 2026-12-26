@@ -3,17 +3,17 @@ import XCTest
 
 final class RoomPlanTests: XCTestCase {
     /// A wall, door or window between two places on the plan, as RoomPlan would report it in ARKit's space.
-    func upright(_ a: Point, _ b: Point, _ low: Double, _ high: Double) -> PlacedBox {
+    func upright(_ a: PlanPoint, _ b: PlanPoint, _ low: Double, _ high: Double) -> PlacedBox {
         let wide = a.distance(to: b), x = Vector((b.x - a.x) / wide, 0, -(b.y - a.y) / wide)
         return PlacedBox(arkit: x, Vector(0, 1, 0), Vector(-x.z, 0, x.x), Vector((a.x + b.x) / 2, (low + high) / 2, -(a.y + b.y) / 2), size: Vector(wide, high - low, 0))
     }
 
     /// Scanned with the phone held 1.4 m above the floor, where ARKit puts its origin.
     func findings() -> RoomPlanFindings {
-        let c = [Point(0, 0), Point(4, 0), Point(4, 3), Point(0, 3)]
+        let c = [PlanPoint(0, 0), PlanPoint(4, 0), PlanPoint(4, 3), PlanPoint(0, 3)]
         var found = RoomPlanFindings()
         found.walls = (0 ..< 4).map { upright(c[$0], c[($0 + 1) % 4], -1.4, 1.2) }
-        found.openings = [(UUID(), .door, upright(Point(1, 0), Point(1.9, 0), -1.4, 0.65)), (UUID(), .window, upright(Point(4, 1), Point(4, 2.4), -0.5, 0.8))]
+        found.openings = [(UUID(), .door, upright(PlanPoint(1, 0), PlanPoint(1.9, 0), -1.4, 0.65)), (UUID(), .window, upright(PlanPoint(4, 1), PlanPoint(4, 2.4), -0.5, 0.8))]
         let turned = PlacedBox(arkit: Vector(0, 0, -1), Vector(0, 1, 0), Vector(1, 0, 0), Vector(0.5, -1, -1.5), size: Vector(2, 0.8, 0.9))
         found.objects = [(UUID(), "sofa", turned)]
         return found

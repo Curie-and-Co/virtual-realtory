@@ -3,7 +3,7 @@ import XCTest
 
 final class HomeScanTests: XCTestCase {
     func shape(floor: Double) -> RoomShape {
-        RoomShape(method: .lidar, outline: [Point(0, 0), Point(4, 0), Point(4, 3), Point(0, 3)], floor: floor, ceiling: floor + 2.5)
+        RoomShape(method: .lidar, outline: [PlanPoint(0, 0), PlanPoint(4, 0), PlanPoint(4, 3), PlanPoint(0, 3)], floor: floor, ceiling: floor + 2.5)
     }
 
     func testRoomListNumbersRepeatedRooms() {

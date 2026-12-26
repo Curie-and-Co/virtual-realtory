@@ -2,11 +2,11 @@ import XCTest
 @testable import ScanKit
 
 final class CameraTests: XCTestCase {
-    let room = RoomShape(method: .corners, outline: [Point(0, 0), Point(4, 0), Point(4, 3), Point(0, 3)], floor: 0, ceiling: 2.5)
+    let room = RoomShape(method: .corners, outline: [PlanPoint(0, 0), PlanPoint(4, 0), PlanPoint(4, 3), PlanPoint(0, 3)], floor: 0, ceiling: 2.5)
 
     func testPointingAtTheFloorFindsACorner() throws {
         let hit = try XCTUnwrap(Ray(from: Vector(1, 1, 1.5), way: Vector(3, 2, -1.5)).hitsFloor(at: 0))
-        XCTAssertEqual(hit.distance(to: Point(4, 3)), 0, accuracy: 1e-9)
+        XCTAssertEqual(hit.distance(to: PlanPoint(4, 3)), 0, accuracy: 1e-9)
         XCTAssertNil(Ray(from: Vector(1, 1, 1.5), way: Vector(1, 0, 0.2)).hitsFloor(at: 0), "It points up")
         XCTAssertNil(Ray(from: Vector(1, 1, 1.5), way: Vector(1, 0, -0.05)).hitsFloor(at: 0), "It is too far to be exact")
     }
@@ -19,7 +19,7 @@ final class CameraTests: XCTestCase {
     }
 
     func testCeilingHeightFromACorner() throws {
-        let height = try XCTUnwrap(Ray(from: Vector(1, 1, 1.5), way: Vector(3, 2, 1)).height(above: Point(4, 3)))
+        let height = try XCTUnwrap(Ray(from: Vector(1, 1, 1.5), way: Vector(3, 2, 1)).height(above: PlanPoint(4, 3)))
         XCTAssertEqual(height, 2.5, accuracy: 1e-9)
     }
 

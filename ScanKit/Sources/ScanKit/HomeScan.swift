@@ -75,7 +75,7 @@ public struct RoomShape: Codable, Equatable {
     /// 0 is the lowest floor that was scanned.
     public var story = 0
     /// Corners in order, anticlockwise from above. Wall n runs from corner n to corner n + 1.
-    public var outline: [Point]
+    public var outline: [PlanPoint]
     public var floor: Double
     public var ceiling: Double
     public var openings: [Opening]
@@ -83,7 +83,7 @@ public struct RoomShape: Codable, Equatable {
     /// RoomPlan's own record of the room, kept so it can be processed again.
     public var source: String?
 
-    public init(method: Room.Method, outline: [Point], floor: Double, ceiling: Double, openings: [Opening] = [], objects: [Furnishing] = []) {
+    public init(method: Room.Method, outline: [PlanPoint], floor: Double, ceiling: Double, openings: [Opening] = [], objects: [Furnishing] = []) {
         self.method = method
         self.outline = outline
         self.floor = floor
@@ -109,12 +109,12 @@ public struct Opening: Codable, Equatable, Identifiable {
     public var kind: Kind
     /// Which wall of the outline it is in.
     public var wall: Int
-    public var start: Point
-    public var end: Point
+    public var start: PlanPoint
+    public var end: PlanPoint
     public var bottom: Double
     public var top: Double
 
-    public init(id: UUID = UUID(), kind: Kind, wall: Int, start: Point, end: Point, bottom: Double, top: Double) {
+    public init(id: UUID = UUID(), kind: Kind, wall: Int, start: PlanPoint, end: PlanPoint, bottom: Double, top: Double) {
         self.id = id
         self.kind = kind
         self.wall = wall

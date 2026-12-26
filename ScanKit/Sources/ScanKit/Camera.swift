@@ -64,17 +64,17 @@ public struct Ray {
     }
 
     /// Where it meets the floor. Nothing beyond 12 metres, where a small tilt moves the point too far.
-    public func hitsFloor(at height: Double) -> Point? {
+    public func hitsFloor(at height: Double) -> PlanPoint? {
         guard way.z < -0.02 else { return nil }
         let reach = (height - from.z) / way.z
         guard reach > 0, reach < 12 else { return nil }
-        return Point(from.x + way.x * reach, from.y + way.y * reach)
+        return PlanPoint(from.x + way.x * reach, from.y + way.y * reach)
     }
 
     /// The wall it hits first, and where.
-    public func hits(_ shape: RoomShape) -> (wall: Int, point: Point, height: Double)? {
-        let eye = Point(from.x, from.y), along = Point(way.x, way.y)
-        var best: (wall: Int, point: Point, height: Double)?
+    public func hits(_ shape: RoomShape) -> (wall: Int, point: PlanPoint, height: Double)? {
+        let eye = PlanPoint(from.x, from.y), along = PlanPoint(way.x, way.y)
+        var best: (wall: Int, point: PlanPoint, height: Double)?
         var nearest = Double.infinity
         for (index, wall) in shape.walls.enumerated() {
             let across = wall.end - wall.start
@@ -91,10 +91,10 @@ public struct Ray {
     }
 
     /// The height at which it passes a corner, for measuring the ceiling by pointing where the wall meets it.
-    public func height(above corner: Point) -> Double? {
-        let along = Point(way.x, way.y), flat = along.dot(along)
+    public func height(above corner: PlanPoint) -> Double? {
+        let along = PlanPoint(way.x, way.y), flat = along.dot(along)
         guard flat > 0.01 else { return nil }
-        let reach = (corner - Point(from.x, from.y)).dot(along) / flat
+        let reach = (corner - PlanPoint(from.x, from.y)).dot(along) / flat
         return reach > 0 ? from.z + way.z * reach : nil
     }
 }
@@ -135,7 +135,7 @@ extension RoomShape {
             let wall = walls[index]
             guard wall.length > 0.6 else { return false }
             return !photos.contains { photo in
-                let eye = Point(photo.camera.position.x, photo.camera.position.y)
+                let eye = PlanPoint(photo.camera.position.x, photo.camera.position.y)
                 let middle = Vector(wall.middle.x, wall.middle.y, (floor + ceiling) / 2)
                 let way = middle - photo.camera.position
                 // The camera must stand on the room's side of the wall and have its middle in view.

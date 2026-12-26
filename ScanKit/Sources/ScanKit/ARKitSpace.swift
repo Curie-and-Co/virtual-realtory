@@ -32,7 +32,7 @@ public struct PlacedBox {
 
     var wall: Wall {
         let a = at(Vector(-size.x / 2, 0, 0)), b = at(Vector(size.x / 2, 0, 0))
-        return Wall(start: Point(a.x, a.y), end: Point(b.x, b.y))
+        return Wall(start: PlanPoint(a.x, a.y), end: PlanPoint(b.x, b.y))
     }
 
     var bottom: Double { middle.z - size.y / 2 }
@@ -51,7 +51,7 @@ public struct RoomPlanFindings {
 
     /// The room in our own terms, or nil when the scan has no closed outline.
     public func shape() -> RoomShape? {
-        let traced = floors.map { floor in tidied(floor.corners.map { let p = floor.box.at($0); return Point(p.x, p.y) }) }
+        let traced = floors.map { floor in tidied(floor.corners.map { let p = floor.box.at($0); return PlanPoint(p.x, p.y) }) }
             .filter { $0.count > 2 }
             .max { abs(signedArea($0)) < abs(signedArea($1)) }
         guard let corners = traced ?? outline(joining: walls.map(\.wall)), abs(signedArea(corners)) > 0.3, !walls.isEmpty else { return nil }

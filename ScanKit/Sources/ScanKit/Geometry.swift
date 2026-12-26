@@ -1,7 +1,7 @@
 import Foundation
 
-/// A place on the floor plan. Stored as [x, y].
-public struct Point: Codable, Equatable {
+/// A place on the floor plan. Stored as [x, y]. Not called Point, because Apple's own headers have one.
+public struct PlanPoint: Codable, Equatable {
     public var x: Double
     public var y: Double
 
@@ -22,44 +22,44 @@ public struct Point: Codable, Equatable {
         try list.encode((y * 10000).rounded() / 10000)
     }
 
-    public func distance(to other: Point) -> Double { hypot(x - other.x, y - other.y) }
+    public func distance(to other: PlanPoint) -> Double { hypot(x - other.x, y - other.y) }
 
-    static func + (a: Point, b: Point) -> Point { Point(a.x + b.x, a.y + b.y) }
-    static func - (a: Point, b: Point) -> Point { Point(a.x - b.x, a.y - b.y) }
-    static func * (a: Point, k: Double) -> Point { Point(a.x * k, a.y * k) }
-    func dot(_ other: Point) -> Double { x * other.x + y * other.y }
-    func cross(_ other: Point) -> Double { x * other.y - y * other.x }
+    static func + (a: PlanPoint, b: PlanPoint) -> PlanPoint { PlanPoint(a.x + b.x, a.y + b.y) }
+    static func - (a: PlanPoint, b: PlanPoint) -> PlanPoint { PlanPoint(a.x - b.x, a.y - b.y) }
+    static func * (a: PlanPoint, k: Double) -> PlanPoint { PlanPoint(a.x * k, a.y * k) }
+    func dot(_ other: PlanPoint) -> Double { x * other.x + y * other.y }
+    func cross(_ other: PlanPoint) -> Double { x * other.y - y * other.x }
 }
 
 public struct Wall: Equatable {
-    public var start: Point
-    public var end: Point
+    public var start: PlanPoint
+    public var end: PlanPoint
 
-    public init(start: Point, end: Point) {
+    public init(start: PlanPoint, end: PlanPoint) {
         self.start = start
         self.end = end
     }
 
     public var length: Double { start.distance(to: end) }
-    public var middle: Point { (start + end) * 0.5 }
-    var direction: Point { length > 0 ? (end - start) * (1 / length) : Point(0, 0) }
+    public var middle: PlanPoint { (start + end) * 0.5 }
+    var direction: PlanPoint { length > 0 ? (end - start) * (1 / length) : PlanPoint(0, 0) }
 
     /// How far along the wall the nearest place to a point is, and how far away the point is.
-    func nearest(to point: Point) -> (along: Double, distance: Double) {
+    func nearest(to point: PlanPoint) -> (along: Double, distance: Double) {
         let along = min(max((point - start).dot(direction), 0), length)
         return (along, point.distance(to: at(along)))
     }
 
-    func at(_ along: Double) -> Point { start + direction * along }
+    func at(_ along: Double) -> PlanPoint { start + direction * along }
 }
 
 /// Positive when the corners run anticlockwise.
-public func signedArea(_ corners: [Point]) -> Double {
+public func signedArea(_ corners: [PlanPoint]) -> Double {
     guard corners.count > 2 else { return 0 }
     return corners.indices.reduce(0) { $0 + corners[$1].cross(corners[($1 + 1) % corners.count]) } / 2
 }
 
-public func contains(_ corners: [Point], _ point: Point) -> Bool {
+public func contains(_ corners: [PlanPoint], _ point: PlanPoint) -> Bool {
     var inside = false
     for i in corners.indices {
         let a = corners[i], b = corners[(i + 1) % corners.count]
@@ -71,7 +71,7 @@ public func contains(_ corners: [Point], _ point: Point) -> Bool {
 }
 
 /// Tidies a room outline: anticlockwise, with no doubled corners and no corners in the middle of a straight wall.
-public func tidied(_ corners: [Point]) -> [Point] {
+public func tidied(_ corners: [PlanPoint]) -> [PlanPoint] {
     var result = signedArea(corners) < 0 ? corners.reversed() : corners
     var changed = true
     while changed, result.count > 3 {
@@ -91,7 +91,7 @@ public func tidied(_ corners: [Point]) -> [Point] {
 
 /// Joins separately measured walls into one outline. Neighbouring walls are extended until they meet, which closes the gaps
 /// that furniture leaves in a scan.
-public func outline(joining walls: [Wall]) -> [Point]? {
+public func outline(joining walls: [Wall]) -> [PlanPoint]? {
     var left = walls.filter { $0.length > 0.05 }
     guard left.count > 2 else { return nil }
     var chain = [left.removeFirst()]
@@ -104,7 +104,7 @@ public func outline(joining walls: [Wall]) -> [Point]? {
         if end.distance(to: next.end) < end.distance(to: next.start) { next = Wall(start: next.end, end: next.start) }
         chain.append(next)
     }
-    var corners: [Point] = []
+    var corners: [PlanPoint] = []
     for i in chain.indices {
         let a = chain[i], b = chain[(i + 1) % chain.count]
         let turn = a.direction.cross(b.direction)
@@ -124,7 +124,7 @@ public func outline(joining walls: [Wall]) -> [Point]? {
 extension RoomShape {
     /// Adds a door or window where it was seen, moved onto the nearest wall. Returns false when no wall is close enough.
     @discardableResult
-    public mutating func add(_ kind: Opening.Kind, id: UUID = UUID(), from a: Point, to b: Point, bottom: Double, top: Double) -> Bool {
+    public mutating func add(_ kind: Opening.Kind, id: UUID = UUID(), from a: PlanPoint, to b: PlanPoint, bottom: Double, top: Double) -> Bool {
         let middle = (a + b) * 0.5
         let candidates = walls.enumerated().filter { _, wall in
             abs(wall.direction.dot(Wall(start: a, end: b).direction)) > 0.85

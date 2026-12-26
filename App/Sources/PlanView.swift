@@ -13,7 +13,7 @@ struct PlanView: View {
             let corners = shapes.flatMap(\.1.outline)
             guard let x0 = corners.map(\.x).min(), let x1 = corners.map(\.x).max(), let y0 = corners.map(\.y).min(), let y1 = corners.map(\.y).max() else { return }
             let scale = min((size.width - 24) / max(x1 - x0, 1), (size.height - 24) / max(y1 - y0, 1))
-            let place = { (p: Point) in
+            let place = { (p: PlanPoint) in
                 CGPoint(x: size.width / 2 + (p.x - (x0 + x1) / 2) * scale, y: size.height / 2 - (p.y - (y0 + y1) / 2) * scale)
             }
             for (room, shape) in shapes {
@@ -48,11 +48,11 @@ extension RoomShape {
     var depth: Double { (outline.map(\.y).max() ?? 0) - (outline.map(\.y).min() ?? 0) }
 
     /// The middle, or for an L-shaped room the middle of its longest wall, a little way in.
-    var labelSpot: Point {
-        let middle = Point(outline.map(\.x).reduce(0, +) / Double(outline.count), outline.map(\.y).reduce(0, +) / Double(outline.count))
+    var labelSpot: PlanPoint {
+        let middle = PlanPoint(outline.map(\.x).reduce(0, +) / Double(outline.count), outline.map(\.y).reduce(0, +) / Double(outline.count))
         guard outline.count > 4 || !contains(outline, middle), let wall = walls.max(by: { $0.length < $1.length }) else { return middle }
-        let inward = Point(-(wall.end.y - wall.start.y) / wall.length, (wall.end.x - wall.start.x) / wall.length)
-        let spot = Point(wall.middle.x + inward.x * 0.5, wall.middle.y + inward.y * 0.5)
+        let inward = PlanPoint(-(wall.end.y - wall.start.y) / wall.length, (wall.end.x - wall.start.x) / wall.length)
+        let spot = PlanPoint(wall.middle.x + inward.x * 0.5, wall.middle.y + inward.y * 0.5)
         return contains(outline, spot) ? spot : middle
     }
 

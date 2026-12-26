@@ -71,7 +71,9 @@ final class HomeStore: ObservableObject {
     /// Deletes files left behind by rooms that were scanned again or taken out.
     private func prune(_ home: HomeScan) {
         let folder = folder(of: home.id)
-        let used = Set(home.photos.flatMap { [$0.file, $0.depth] }.compactMap { $0 } + home.rooms.compactMap { $0.shape?.source })
+        var used = Set(home.photos.map(\.file))
+        used.formUnion(home.photos.compactMap(\.depth))
+        used.formUnion(home.rooms.compactMap { $0.shape?.source })
         for part in ["photos", "roomplan"] {
             for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent(part).path)) ?? [] where !used.contains("\(part)/\(file)") {
                 try? FileManager.default.removeItem(at: folder.appendingPathComponent(part).appendingPathComponent(file))
