@@ -24,18 +24,26 @@ jobs:
       - run: .github/scripts/project.sh
       - run: xcodebuild build -project App/HomeScan.xcodeproj -scheme HomeScan -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
   screens:
-    runs-on: macos-26-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     steps:
       - uses: actions/checkout@v5
       - run: .github/scripts/project.sh
       - name: Test on a simulated iPhone
         run: |
           phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("^iPhone [0-9]+ Pro$"))] | last | .udid')
-          xcodebuild test -project App/HomeScan.xcodeproj -scheme HomeScan -destination "id=$phone" -resultBundlePath result.xcresult -quiet
+          # A first start can take minutes. Tests that begin during it are killed for being slow.
+          xcrun simctl boot "$phone"
+          xcodebuild build-for-testing -project App/HomeScan.xcodeproj -scheme HomeScan -destination "id=$phone" -quiet
+          xcrun simctl bootstatus "$phone" > /dev/null
+          xcodebuild test-without-building -project App/HomeScan.xcodeproj -scheme HomeScan -destination "id=$phone" -parallel-testing-enabled NO -resultBundlePath result.xcresult -quiet
       - if: always()
         run: xcrun xcresulttool export attachments --path result.xcresult --output-path screenshots
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.mac }}
           path: screenshots
