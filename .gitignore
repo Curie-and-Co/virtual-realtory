@@ -1,0 +1,8 @@
+.build/
+DerivedData/
+*.xcodeproj
+*.xcuserstate
+.DS_Store
+# Scans show the inside of people's homes. They never belong in this repository.
+*.homescan.zip
+/scans/
