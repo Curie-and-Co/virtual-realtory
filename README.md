@@ -4,14 +4,17 @@ An iPhone app that lets someone scan their own home. The scan is one file that o
 
 ## What it does
 
-1. **Lists the rooms first.** The person says what the home has before scanning. Every room must be scanned, or knowingly left
-   as a closed door, before the scan can be sent. No room goes missing by accident.
-2. **Measures each room.** There are two ways, and the app picks by phone:
+1. **Starts scanning right away.** The person gives the home a name, then scans one room after another. There are two ways,
+   and the app picks by phone:
    - **iPhone Pro (LiDAR):** walk around and Apple's RoomPlan finds walls, doors, windows and furniture.
    - **Other iPhones:** point at each corner of the floor, the ceiling, then the doors and windows. This does not find furniture.
-3. **Takes photos by itself.** It saves sharp pictures from new angles, with the exact place and direction of the camera, and
+2. **Guesses what each room is**, from RoomPlan's own label or the furniture in it (`RoomShape.guess`). Tap a room on the floor
+   plan to correct its type or name.
+3. **Asks about every door that leads to no scanned room.** Each one is scanned or knowingly left closed before the scan can be
+   sent, so no room goes missing by accident (`HomeScan.uncheckedDoors`).
+4. **Takes photos by itself.** It saves sharp pictures from new angles, with the exact place and direction of the camera, and
    points out walls that no photo shows.
-4. **Packs everything** into one `.homescan.zip`, described in [docs/scan-format.md](docs/scan-format.md).
+5. **Packs everything** into one `.homescan.zip`, described in [docs/scan-format.md](docs/scan-format.md).
 
 ## Folders
 
@@ -31,7 +34,7 @@ open App/HomeScan.xcodeproj
 ```
 
 Pick your team under Signing & Capabilities, plug in an iPhone and press Run. Scanning needs a real phone. In the simulator, add
-the launch argument `-sample` to look around a scanned home.
+the launch argument `-sample` to look around a scanned home, and `-open-doors` as well to try the door check.
 
 Tests for the geometry: `swift test --package-path ScanKit`. Each pull request also builds the app for a real iPhone and
 walks through its screens on a simulated one.

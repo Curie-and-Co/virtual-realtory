@@ -92,7 +92,8 @@ final class HomeStore: ObservableObject {
     private func loadSample() {
         try? FileManager.default.removeItem(at: root)
         guard let file = Bundle.main.url(forResource: "scan", withExtension: "json", subdirectory: "garden-flat"),
-              let home = try? HomeScan.decoder.decode(HomeScan.self, from: Data(contentsOf: file)) else { return }
+              var home = try? HomeScan.decoder.decode(HomeScan.self, from: Data(contentsOf: file)) else { return }
+        if ProcessInfo.processInfo.arguments.contains("-open-doors") { home.doorsToNowhere.forEach { home.leave($0.id, closed: false) } }
         save(home)
     }
 }

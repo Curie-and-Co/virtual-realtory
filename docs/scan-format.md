@@ -35,7 +35,8 @@ warns about this, but the person can keep such a scan, so check before you trust
 | `story` | 0 for the lowest scanned floor. |
 | `outline` | Corners `[x, y]`, anticlockwise from above. Wall n runs from corner n to n + 1. |
 | `floor`, `ceiling` | Heights. |
-| `openings` | `door`, `window` or `opening` (a doorway without a door). `wall` is the wall's number. `start` and `end` lie exactly on it, apart from each other and from its ends. |
+| `openings` | `door`, `window` or `opening` (a doorway without a door). `wall` is the wall's number. `start` and `end` lie exactly on it, apart from each other and from its ends. `closed` is `true` on a door that leads to no scanned room and stays shut. |
+| `labels` | What RoomPlan takes the room for, such as `bedroom`. May be missing. The room's `kind` is what the person settled on. |
 | `objects` | Furniture as boxes. `center`, `size` (width, depth, height), and `turn` in degrees anticlockwise. At 0 the front faces -y. |
 
 A door between two scanned rooms appears in both, once on each side of the wall.

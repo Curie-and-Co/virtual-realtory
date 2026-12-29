@@ -68,6 +68,7 @@
           {
             "bottom": 0,
             "end": [4.2, 0.0],
+            "closed": true,
             "id": "E89501D6-941A-5287-B375-7AB36359A3D6",
             "kind": "door",
             "start": [3.3, 0.0],
@@ -255,6 +256,7 @@
           {
             "bottom": 0,
             "end": [3.9, 8.2],
+            "closed": true,
             "id": "8067AD90-DEBD-501E-AB13-5D0A1002C1DF",
             "kind": "door",
             "start": [4.8, 8.2],
@@ -264,6 +266,7 @@
           {
             "bottom": 0,
             "end": [9.2, 5.26],
+            "closed": true,
             "id": "9EF85ED7-12A5-59BE-ACDD-C770594D8795",
             "kind": "door",
             "start": [9.2, 4.46],

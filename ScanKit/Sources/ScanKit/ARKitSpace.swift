@@ -47,6 +47,9 @@ public struct RoomPlanFindings {
     public var openings: [(id: UUID, kind: Opening.Kind, box: PlacedBox)] = []
     public var objects: [(id: UUID, kind: String, box: PlacedBox)] = []
 
+    /// RoomPlan's names for the parts of the room.
+    public var labels: [String] = []
+
     public init() {}
 
     /// The room in our own terms, or nil when the scan has no closed outline.
@@ -72,6 +75,7 @@ public struct RoomPlanFindings {
                 turn: atan2(object.box.x.y, object.box.x.x) * 180 / .pi
             )
         }
+        shape.labels = labels.isEmpty ? nil : labels
         return shape
     }
 }
