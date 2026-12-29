@@ -45,5 +45,11 @@ final class ScreensTests: XCTestCase {
         XCTAssertTrue(app.buttons["Scan living room"].waitForExistence(timeout: 10), "It points at the first room to scan")
         XCTAssertFalse(app.buttons["Send scan"].exists, "Nothing can be sent until every room is accounted for")
         keep("6-rooms-to-scan")
+
+        // The simulator has no camera, so this only opens the scanner and comes back.
+        app.buttons["Scan living room"].tap()
+        XCTAssertTrue(app.staticTexts["Scanning needs a newer phone"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Scan living room"].waitForExistence(timeout: 5))
     }
 }

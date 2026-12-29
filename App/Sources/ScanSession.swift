@@ -14,6 +14,15 @@ final class ScanSession: NSObject, ObservableObject {
         /// Looking for a room it already knows.
         case finding
         case poor(String)
+
+        var name: String {
+            switch self {
+            case .starting: "starting"
+            case .good: "good"
+            case .finding: "finding"
+            case .poor: "poor"
+            }
+        }
     }
 
     nonisolated static let hasLidar = ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh)
@@ -22,31 +31,66 @@ final class ScanSession: NSObject, ObservableObject {
     @Published private(set) var photos: [Photo] = []
     /// The height of the floor the phone stands over, in scan coordinates.
     @Published private(set) var floor: Double?
+    /// The phone lost its place since the last room, so what it scans next would not line up. `findAgain` puts it right.
+    @Published private(set) var lost = false
 
     let ar = ARSession()
-    private(set) var running = false
+    @Published private(set) var running = false
+    #if !targetEnvironment(simulator)
+    private(set) lazy var scanner = RoomScanner(ar)
+    #endif
+    /// Where the phone is now, in scan coordinates.
+    var place: Vector? { ar.currentFrame.map { CameraPose($0.camera).position } }
+    /// Whether there is a saved map to find the place with.
+    var canFindAgain: Bool { map != nil }
     private var folder: URL?
     private var room: UUID?
     private var picker = PhotoPicker()
     private let writer = PhotoWriter()
+    private var watch = PlaceWatch()
+    /// What ARKit remembered at the end of the last room that lined up.
+    private var map: Data?
+    /// Pictures from before the last restart still say where the phone was then.
+    private var restarted = 0.0
+    private var relocalizing = false
+    private var notes: [TrackNote] = []
 
     func start(in folder: URL, map: String?) {
         guard !running else { return }
         self.folder = folder
-        let setup = ARWorldTrackingConfiguration()
-        setup.planeDetection = [.horizontal]
-        if Self.hasLidar, ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) { setup.frameSemantics = .sceneDepth }
-        if let map, let data = try? Data(contentsOf: folder.appendingPathComponent(map)) {
-            setup.initialWorldMap = try? NSKeyedUnarchiver.unarchivedObject(ofClass: ARWorldMap.self, from: data)
-        }
-        tracking = setup.initialWorldMap == nil ? .starting : .finding
+        self.map = map.flatMap { try? Data(contentsOf: folder.appendingPathComponent($0)) }
+        notes = (try? HomeScan.decoder.decode([TrackNote].self, from: Data(contentsOf: folder.appendingPathComponent(Self.notesFile)))) ?? []
         ar.delegate = self
-        ar.run(setup)
+        run()
         running = true
+        // A locked screen stops the camera, and the place is lost with it.
+        UIApplication.shared.isIdleTimerDisabled = true
         Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] timer in
             guard let self else { return timer.invalidate() }
             Task { @MainActor in self.look() }
         }
+    }
+
+    /// Starts over from the saved map. The person points at a room that was scanned, and ARKit recognises it.
+    func findAgain() { run() }
+
+    /// Takes the current place as right, because nothing has been scanned yet or the person says so.
+    func trustPlace() {
+        watch = PlaceWatch()
+        lost = false
+    }
+
+    private func run() {
+        let setup = ARWorldTrackingConfiguration()
+        setup.planeDetection = [.horizontal]
+        if Self.hasLidar, ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) { setup.frameSemantics = .sceneDepth }
+        setup.initialWorldMap = map.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: ARWorldMap.self, from: $0) }
+        trustPlace()
+        relocalizing = false
+        floor = nil
+        restarted = ProcessInfo.processInfo.systemUptime
+        tracking = setup.initialWorldMap == nil ? .starting : .finding
+        ar.run(setup, options: [.resetTracking, .removeExistingAnchors])
     }
 
     /// Which way the middle of the screen points now.
@@ -82,24 +126,49 @@ final class ScanSession: NSObject, ObservableObject {
         }
     }
 
-    /// Saves what the session remembers, so the next room can be scanned after the app was closed. Returns the file's name.
-    func saveMap() async -> String? {
-        guard let folder, let map = try? await ar.currentWorldMap(),
-              let data = try? NSKeyedArchiver.archivedData(withRootObject: map, requiringSecureCoding: true) else { return nil }
+    // MARK: Remembering the home
+
+    /// Call as soon as a room is finished, while the phone still knows where it is.
+    func remember() async {
+        guard !lost, let now = try? await ar.currentWorldMap(),
+              let data = try? NSKeyedArchiver.archivedData(withRootObject: now, requiringSecureCoding: true) else { return }
+        map = data
+    }
+
+    /// Saves what was remembered, so the next room can be scanned after the app was closed. Returns the file's name.
+    func saveMap() -> String? {
+        guard let folder else { return nil }
+        try? HomeScan.encoder.encode(notes).write(to: folder.appendingPathComponent(Self.notesFile), options: [.atomic, .completeFileProtection])
+        guard let map else { return nil }
         let name = "world.arworldmap"
         do {
-            try data.write(to: folder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
+            try map.write(to: folder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
             return name
         } catch {
             return nil
         }
     }
 
+    private static let notesFile = "tracking.json"
+
+    private func note(_ frame: ARFrame, _ state: String) {
+        if let last = notes.last, last.state == state, last.room == room, Date().timeIntervalSince(last.time) < 1 { return }
+        notes.append(TrackNote(time: Date(), state: state, position: CameraPose(frame.camera).position, room: room))
+    }
+
     // MARK: Watching the camera
 
     private func look() {
-        guard let frame = ar.currentFrame else { return }
+        guard let frame = ar.currentFrame, frame.timestamp > restarted else { return }
         update(frame.camera.trackingState)
+        if tracking != .starting, tracking != .finding {
+            watch.saw(
+                now: ProcessInfo.processInfo.systemUptime, frame: frame.timestamp, position: CameraPose(frame.camera).position,
+                sure: tracking == .good, patient: room != nil
+            )
+        }
+        if (watch.loss != nil) != lost { lost = watch.loss != nil }
+        note(frame, watch.loss.map { "lost: \($0.rawValue)" } ?? tracking.name)
         if floor == nil || room == nil { findFloor(in: frame) }
         guard tracking == .good, let room, let folder else { return }
         let pose = CameraPose(frame.camera)
@@ -126,6 +195,14 @@ final class ScanSession: NSObject, ObservableObject {
         case .limited(.insufficientFeatures): .poor("Turn on more lights, or point at something with more detail")
         case .limited: .poor("Hold still for a moment")
         }
+        // ARKit only starts over once it has forgotten where it was.
+        if next == .starting, tracking != .starting { watch.interrupted() }
+        // Once ARKit has recognised a room, its coordinates are the saved ones again.
+        if next == .finding { relocalizing = true }
+        if next == .good, relocalizing {
+            relocalizing = false
+            trustPlace()
+        }
         if next != tracking { tracking = next }
     }
 
@@ -142,6 +219,13 @@ final class ScanSession: NSObject, ObservableObject {
 
 extension ScanSession: ARSessionDelegate {
     nonisolated func sessionShouldAttemptRelocalization(_ session: ARSession) -> Bool { true }
+
+    nonisolated func sessionWasInterrupted(_ session: ARSession) {
+        Task { @MainActor in
+            watch.interrupted()
+            lost = true
+        }
+    }
 
     nonisolated func session(_ session: ARSession, didFailWithError error: Error) {
         let refused = (error as? ARError)?.code == .cameraUnauthorized

@@ -9,11 +9,15 @@ A scan is a zip named `<home>.homescan.zip`. It holds one folder:
 | `photos/<id>-depth.png` | Distance for each pixel in millimetres, 16-bit. Same view as the photo, smaller. LiDAR phones only. |
 | `roomplan/<id>.json` | Apple's own record of a room (`CapturedRoom`), kept so it can be processed again. LiDAR phones only. |
 | `world.arworldmap` | ARKit's memory of the home. |
+| `tracking.json` | Where the phone was about once a second and whether it knew its place (`state`), for finding out why a plan went wrong. May be missing. |
 
 ## Space
 
 Metres, with z up and x to the right on the plan, as in Blender. The origin is wherever the first scan started, so floors are
 usually near -1.4. All rooms, photos and furniture in a scan share this space.
+
+If the phone lost its place between two rooms, each room is still right in itself but they may lie on top of each other. The app
+warns about this, but the person can keep such a scan, so check before you trust how rooms connect.
 
 ## scan.json
 

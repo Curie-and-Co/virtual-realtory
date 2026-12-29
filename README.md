@@ -40,6 +40,11 @@ walks through its screens on a simulated one.
 
 - **All rooms share one coordinate space**, which is why they line up. It lasts while ARKit's session runs. After an interruption
   the app asks the person to go back to a room it knows (`ScanSession.swift`).
+- **RoomPlan's view must never leave the screen while a home is open.** Since iOS 17.4 that resets the AR session's place, and
+  the next room lands on top of the last one. `RoomScanner` keeps one view for the whole home, behind the other screens. This is
+  also why scanning is not a full-screen cover.
+- **A lost place is caught three ways:** while walking (`PlaceWatch`), when a room is started from inside another one, and when a
+  finished room covers another. `tracking.json` in a sent scan shows what happened.
 - **RoomPlan has limits.** Apple advises rooms up to about 30 × 30 ft, five minutes a scan, and about 2,000 sq ft in total. Developers
   report `exceedSceneSizeLimit` errors after ten or so rooms.
 - **Scans show the inside of people's homes.** Never commit one here. `.gitignore` blocks the usual names.

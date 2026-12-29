@@ -19,49 +19,77 @@ struct HomeView: View {
 
     var body: some View {
         if let home = store.home(id) {
-            List {
-                if home.rooms.contains(where: { $0.shape != nil }) { plans(home) }
-                Section {
-                    ForEach(home.rooms) { room in
-                        Button { chosen = room } label: { RoomRow(room: room, photos: home.photos(of: room.id)) }
-                            .foregroundStyle(.primary)
-                    }
-                    Button("Add a room", systemImage: "plus") { adding = true }
-                } header: {
-                    Text("Rooms")
-                } footer: {
-                    if !home.isComplete { Text("Scan every room, or leave its door closed, before you send the scan.") }
+            ZStack {
+                #if !targetEnvironment(simulator)
+                // Behind everything from the first scan on. See RoomScanner.
+                if session.running, ScanSession.hasLidar { ScannerLayer(session: session).ignoresSafeArea() }
+                #endif
+                overview(home)
+                    .opacity(scanning == nil ? 1 : 0)
+                    .allowsHitTesting(scanning == nil)
+                    .accessibilityHidden(scanning != nil)
+                // Not a full-screen cover, which would take the scanner's view off the screen.
+                if let room = scanning {
+                    ScanRoomView(session: session, home: home, room: room) { scanning = nil }.id(room.id)
                 }
             }
             .navigationTitle(home.name)
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) { actions(home).padding().background(.bar) }
-            .fullScreenCover(item: $scanning) { room in
-                ScanRoomView(session: session, home: home, room: room)
-            }
-            .sheet(item: $chosen, onDismiss: {
-                scanning = next
-                next = nil
-            }) { room in
-                RoomSheet(home: id, room: room) { next = $0 }
-            }
-            .sheet(isPresented: Binding(get: { archive != nil }, set: { if !$0 { archive = nil } })) {
-                if let archive { ShareSheet(file: archive) }
-            }
-            .confirmationDialog("Which room?", isPresented: $adding, titleVisibility: .visible) {
-                ForEach(RoomKind.allCases, id: \.self) { kind in
-                    Button(kind.title) { add(kind) }
+            .toolbar(scanning == nil ? .visible : .hidden, for: .navigationBar)
+            .navigationBarBackButtonHidden(scanning != nil)
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        }
+    }
+
+    private func overview(_ home: HomeScan) -> some View {
+        List {
+            if home.rooms.contains(where: { $0.shape != nil }) { plans(home) }
+            Section {
+                ForEach(home.rooms) { room in
+                    Button { chosen = room } label: { RoomRow(room: room, photos: home.photos(of: room.id)) }
+                        .foregroundStyle(.primary)
+                }
+                Button("Add a room", systemImage: "plus") { adding = true }
+            } header: {
+                Text("Rooms")
+            } footer: {
+                if !home.waiting.isEmpty, home.rooms.contains(where: { $0.shape != nil }) {
+                    Text("Tap the next room before you leave this one, and hold the phone up as you walk there. That is how the rooms line up.")
+                } else if !home.isComplete {
+                    Text("Scan every room, or leave its door closed, before you send the scan.")
                 }
             }
-            .alert("The scan could not be packed", isPresented: $failed) {} message: { Text("Check that your phone has free space, then try again.") }
         }
+        .safeAreaInset(edge: .bottom) { actions(home).padding().background(.bar) }
+        .sheet(item: $chosen, onDismiss: {
+            scanning = next
+            next = nil
+        }) { room in
+            RoomSheet(home: id, room: room) { next = $0 }
+        }
+        .sheet(isPresented: Binding(get: { archive != nil }, set: { if !$0 { archive = nil } })) {
+            if let archive { ShareSheet(file: archive) }
+        }
+        .confirmationDialog("Which room?", isPresented: $adding, titleVisibility: .visible) {
+            ForEach(RoomKind.allCases, id: \.self) { kind in
+                Button(kind.title) { add(kind) }
+            }
+        }
+        .alert("The scan could not be packed", isPresented: $failed) {} message: { Text("Check that your phone has free space, then try again.") }
     }
 
     @ViewBuilder private func plans(_ home: HomeScan) -> some View {
         let stories = Dictionary(grouping: home.rooms.filter { $0.shape != nil }) { $0.shape!.story }
         ForEach(stories.keys.sorted(), id: \.self) { story in
-            Section(stories.count > 1 ? "Floor \(story + 1)" : "Floor plan") {
+            Section {
                 PlanView(rooms: stories[story]!).frame(height: 240)
+            } header: {
+                Text(stories.count > 1 ? "Floor \(story + 1)" : "Floor plan")
+            } footer: {
+                if let wrong = home.overlaps.first(where: { $0.room.shape?.story == story }) {
+                    Label("The \(wrong.room.name.lowercased()) lies on top of the \(wrong.under.name.lowercased()). Scan it again to line it up.", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
             }
         }
     }
