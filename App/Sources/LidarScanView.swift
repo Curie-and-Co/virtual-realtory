@@ -2,10 +2,11 @@ import ScanKit
 import SwiftUI
 
 #if !targetEnvironment(simulator)
+import ARKit
 import RoomPlan
 import simd
 
-/// Scans a room with Apple's RoomPlan. Walls appear as the person looks around.
+/// Scans a room with Apple's RoomPlan, whose picture lies behind this one in `ScannerLayer`.
 struct LidarScanView: View {
     @ObservedObject var session: ScanSession
     let room: Room
@@ -14,36 +15,39 @@ struct LidarScanView: View {
 
     @State private var stopping = false
     @State private var problem: String?
-    @State private var attempt = 0
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            RoomCapture(session: session, folder: folder, stopping: stopping) { result in
-                switch result {
-                case let .success(shape): done(shape)
-                case let .failure(error): problem = message(for: error)
-                }
+        VStack(spacing: 12) {
+            Spacer()
+            PhotoCount(count: session.photos.count)
+            Button(stopping ? "Finishing…" : "Finish room") {
+                stopping = true
+                session.scanner.finish()
             }
-            .id(attempt)
-            .ignoresSafeArea()
-            VStack(spacing: 12) {
-                PhotoCount(count: session.photos.count)
-                Button(stopping ? "Finishing…" : "Finish room") { stopping = true }
-                    .buttonStyle(.main)
-                    .disabled(stopping || session.photos.isEmpty)
-            }
-            .padding()
+            .buttonStyle(.main)
+            .disabled(stopping || session.photos.isEmpty)
         }
-        .onAppear { session.beginPhotos(of: room.id) }
+        .padding()
+        .onAppear(perform: begin)
+        .onDisappear { session.scanner.cancel() }
         .alert("This room needs another try", isPresented: .constant(problem != nil), presenting: problem) { _ in
             Button("Scan again") {
                 problem = nil
                 stopping = false
                 session.discardPhotos()
-                session.beginPhotos(of: room.id)
-                attempt += 1
+                begin()
             }
         } message: { Text($0) }
+    }
+
+    private func begin() {
+        session.beginPhotos(of: room.id)
+        session.scanner.begin(record: folder.appendingPathComponent("roomplan/\(UUID().uuidString).json")) { result in
+            switch result {
+            case let .success(shape): done(shape)
+            case let .failure(error): problem = message(for: error)
+            }
+        }
     }
 
     private func message(for error: Error) -> String {
@@ -56,43 +60,58 @@ struct LidarScanView: View {
     }
 }
 
-private struct RoomCapture: UIViewRepresentable {
+/// RoomPlan's own picture of the scan. It has to stay on screen, if only behind other things, for as long as the home is open.
+struct ScannerLayer: UIViewRepresentable {
     let session: ScanSession
-    let folder: URL
-    let stopping: Bool
-    let finished: (Result<RoomShape, Error>) -> Void
 
-    func makeCoordinator() -> RoomCaptureCoordinator { RoomCaptureCoordinator() }
+    func makeUIView(context: Context) -> RoomCaptureView { session.scanner.view }
+    func updateUIView(_ view: RoomCaptureView, context: Context) {}
+}
 
-    func makeUIView(context: Context) -> RoomCaptureView {
-        let view = RoomCaptureView(frame: .zero, arSession: session.ar)
-        context.coordinator.finished = finished
-        context.coordinator.record = folder.appendingPathComponent("roomplan/\(UUID().uuidString).json")
-        view.delegate = context.coordinator
-        view.captureSession.run(configuration: RoomCaptureSession.Configuration())
-        return view
+/// One RoomPlan view for the whole home. Since iOS 17.4, taking it off the screen resets the AR session's place, and the next
+/// room then lands on top of the last one. So it is made once and each room runs on it in turn, as Apple's guide does.
+@MainActor
+final class RoomScanner {
+    let view: RoomCaptureView
+    private let listener = RoomCaptureListener()
+    private var scanning = false
+
+    init(_ ar: ARSession) {
+        view = RoomCaptureView(frame: UIScreen.main.bounds, arSession: ar)
+        view.delegate = listener
     }
 
-    func updateUIView(_ view: RoomCaptureView, context: Context) {
-        context.coordinator.finished = finished
-        if stopping, !context.coordinator.stopped {
-            context.coordinator.stopped = true
-            // The AR session goes on, or the next room would not line up with this one.
-            view.captureSession.stop(pauseARSession: false)
+    func begin(record: URL, finished: @escaping (Result<RoomShape, Error>) -> Void) {
+        listener.record = record
+        listener.finished = { [weak self] result in
+            self?.scanning = false
+            finished(result)
         }
+        scanning = true
+        view.captureSession.run(configuration: RoomCaptureSession.Configuration())
     }
 
-    static func dismantleUIView(_ view: RoomCaptureView, coordinator: RoomCaptureCoordinator) {
-        coordinator.finished = nil
-        if !coordinator.stopped { view.captureSession.stop(pauseARSession: false) }
+    func finish() {
+        listener.ignored = 0
+        // The AR session goes on, or the next room would not line up with this one.
+        view.captureSession.stop(pauseARSession: false)
+    }
+
+    func cancel() {
+        guard scanning else { return }
+        scanning = false
+        listener.finished = nil
+        listener.ignored += 1
+        view.captureSession.stop(pauseARSession: false)
     }
 }
 
-@objc(RoomCaptureCoordinator)
-final class RoomCaptureCoordinator: NSObject, RoomCaptureViewDelegate {
+@objc(RoomCaptureListener)
+final class RoomCaptureListener: NSObject, RoomCaptureViewDelegate {
     var finished: ((Result<RoomShape, Error>) -> Void)?
     var record: URL?
-    var stopped = false
+    /// Scans that were given up, whose results may still arrive.
+    var ignored = 0
 
     override init() { super.init() }
     // RoomPlan's delegate has to be NSCoding, though nothing here is ever stored.
@@ -100,6 +119,10 @@ final class RoomCaptureCoordinator: NSObject, RoomCaptureViewDelegate {
     func encode(with coder: NSCoder) {}
 
     func captureView(shouldPresent data: CapturedRoomData, error: Error?) -> Bool {
+        if ignored > 0 {
+            ignored -= 1
+            return false
+        }
         if let error {
             report(.failure(error))
             return false
@@ -119,8 +142,9 @@ final class RoomCaptureCoordinator: NSObject, RoomCaptureViewDelegate {
 
     private func report(_ result: Result<RoomShape, Error>) {
         DispatchQueue.main.async { [self] in
-            finished?(result)
+            let tell = finished
             finished = nil
+            tell?(result)
         }
     }
 }
