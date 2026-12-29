@@ -1,14 +1,44 @@
 import XCTest
 @testable import ScanKit
 
+/// Rooms as they are listed before anyone scans them.
+func roomList(_ counts: [RoomKind: Int]) -> [Room] {
+    var home = HomeScan(name: "")
+    for kind in RoomKind.allCases {
+        for _ in 0 ..< (counts[kind] ?? 0) { home.rooms.append(Room(name: home.freeName(for: kind), kind: kind)) }
+    }
+    return home.rooms
+}
+
 final class HomeScanTests: XCTestCase {
     func shape(floor: Double) -> RoomShape {
         RoomShape(method: .lidar, outline: [PlanPoint(0, 0), PlanPoint(4, 0), PlanPoint(4, 3), PlanPoint(0, 3)], floor: floor, ceiling: floor + 2.5)
     }
 
-    func testRoomListNumbersRepeatedRooms() {
-        let rooms = roomList([.bedroom: 2, .kitchen: 1, .bathroom: 0])
-        XCTAssertEqual(rooms.map(\.name), ["Kitchen", "Bedroom 1", "Bedroom 2"])
+    func testRepeatedRoomsAreNumbered() {
+        XCTAssertEqual(roomList([.bedroom: 3, .kitchen: 1]).map(\.name), ["Kitchen", "Bedroom", "Bedroom 2", "Bedroom 3"])
+    }
+
+    func testANameFollowsTheKindUnlessSomeoneChoseIt() {
+        var home = HomeScan(name: "Test", rooms: roomList([.bedroom: 2, .office: 1]))
+        let ids = home.rooms.map(\.id)
+        home.label(ids[1], as: .office)
+        XCTAssertEqual(home.rooms[1].name, "Office 2")
+        home.rooms[0].name = "Bedroom of Ada"
+        home.label(ids[0], as: .office)
+        XCTAssertEqual(home.rooms[0].name, "Bedroom of Ada")
+        XCTAssertEqual(home.rooms[0].kind, .office)
+    }
+
+    func testGuessingTheKindOfRoom() {
+        var room = shape(floor: 0)
+        XCTAssertEqual(room.guess, .other)
+        room.objects = [Furnishing(kind: "toilet", center: [1, 1, 0.4], size: [0.4, 0.7, 0.8], turn: 0)]
+        XCTAssertEqual(room.guess, .bathroom)
+        room.labels = ["unidentified"]
+        XCTAssertEqual(room.guess, .bathroom)
+        room.labels = ["kitchen", "livingRoom"]
+        XCTAssertEqual(room.guess, .living)
     }
 
     func testEveryRoomMustBeAccountedFor() {

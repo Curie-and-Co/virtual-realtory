@@ -82,6 +82,8 @@ public struct RoomShape: Codable, Equatable {
     public var objects: [Furnishing]
     /// RoomPlan's own record of the room, kept so it can be processed again.
     public var source: String?
+    /// What RoomPlan takes the room for, such as `bedroom`. An open-plan space can have several.
+    public var labels: [String]?
 
     public init(method: Room.Method, outline: [PlanPoint], floor: Double, ceiling: Double, openings: [Opening] = [], objects: [Furnishing] = []) {
         self.method = method
@@ -113,6 +115,8 @@ public struct Opening: Codable, Equatable, Identifiable {
     public var end: PlanPoint
     public var bottom: Double
     public var top: Double
+    /// Set when someone said that this door stays shut, because it leads to no scanned room.
+    public var closed: Bool?
 
     public init(id: UUID = UUID(), kind: Kind, wall: Int, start: PlanPoint, end: PlanPoint, bottom: Double, top: Double) {
         self.id = id
@@ -189,10 +193,11 @@ extension HomeScan {
 
     public func photos(of room: UUID) -> [Photo] { photos.filter { $0.room == room } }
 
-    /// Rooms nobody has scanned or left out yet. A scan is only sent when there are none.
+    /// Rooms on the list that nobody has scanned or left out yet. A scan is only sent when there are none.
     public var waiting: [Room] { rooms.filter { $0.status == .waiting } }
 
-    public var isComplete: Bool { waiting.isEmpty && rooms.contains { $0.status == .scanned } }
+    /// Every door is accounted for as well, because a door to nowhere is how a forgotten room shows.
+    public var isComplete: Bool { waiting.isEmpty && rooms.contains { $0.status == .scanned } && uncheckedDoors.isEmpty }
 
     /// Stores what was measured in a room, replacing an earlier scan of it.
     public mutating func finish(_ room: UUID, shape: RoomShape, photos taken: [Photo]) {

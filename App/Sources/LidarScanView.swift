@@ -159,6 +159,7 @@ extension RoomPlanFindings {
         openings = room.doors.map { ($0.identifier, .door, PlacedBox($0.transform, $0.dimensions)) }
             + room.windows.map { ($0.identifier, .window, PlacedBox($0.transform, $0.dimensions)) }
             + room.openings.map { ($0.identifier, .opening, PlacedBox($0.transform, $0.dimensions)) }
+        labels = room.sections.map { String(describing: $0.label) }
         objects = room.objects.map { ($0.identifier, String(describing: $0.category), PlacedBox($0.transform, $0.dimensions)) }
     }
 }

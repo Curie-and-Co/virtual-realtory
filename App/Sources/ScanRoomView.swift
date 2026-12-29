@@ -17,7 +17,12 @@ struct ScanRoomView: View {
     /// The room the phone thinks it is still in.
     @State private var stuckIn: Room?
     @State private var saving = false
+    /// What kind of room this is, guessed from the scan until someone corrects it.
+    @State private var kind = RoomKind.other
 
+    /// Rooms join the home when their scan is kept, so a new one has no name yet.
+    private var isNew: Bool { !home.rooms.contains { $0.id == room.id } }
+    private var name: String { isNew ? home.freeName(for: kind) : room.name }
     /// Rooms that this one has to line up with.
     private var others: [Room] { home.rooms.filter { $0.shape != nil && $0.id != room.id } }
     private var mustFind: Bool { session.tracking == .finding || (session.lost && !others.isEmpty && session.canFindAgain) }
@@ -78,7 +83,7 @@ struct ScanRoomView: View {
         ZStack(alignment: .bottom) {
             CameraPreview(ar: session.ar).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 14) {
-                Text(others.isEmpty ? "Go to the \(room.name.lowercased())" : "Walk to the \(room.name.lowercased())").font(.title2.weight(.semibold))
+                Text("\(others.isEmpty ? "Go" : "Walk") to the \(isNew ? others.isEmpty ? "first room" : "next room" : room.name.lowercased())").font(.title2.weight(.semibold))
                 if !others.isEmpty { tip("iphone.gen3", "Hold the phone up all the way there, so it can see where you go.") }
                 tip("figure.walk", "Step right inside before you start.")
                 tip("door.left.hand.closed", "Shut the doors to other rooms, so they stay out of this scan.")
@@ -167,8 +172,16 @@ struct ScanRoomView: View {
     private func review(_ shape: RoomShape, _ photos: [Photo]) -> some View {
         let missing = shape.wallsWithoutPhoto(photos)
         return VStack(spacing: 16) {
-            Text(room.name).font(.headline)
-            PlanView(rooms: [Room(name: room.name, kind: room.kind, shape: shape)], marked: missing)
+            Text(name).font(.headline)
+            if isNew {
+                HStack {
+                    Text("What room is this?")
+                    Picker("What room is this?", selection: $kind) {
+                        ForEach(RoomKind.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                }
+            }
+            PlanView(rooms: [Room(name: name, kind: kind, shape: shape)], marked: missing)
             Text(shape.sizeText).font(.title2.weight(.semibold))
             Text("\(photos.count) photos · \(shape.openings.count) doors and windows").foregroundStyle(.secondary)
             if let doubt {
@@ -193,6 +206,7 @@ struct ScanRoomView: View {
     }
 
     private func finish(_ shape: RoomShape) {
+        kind = shape.guess
         if let under = home.room(under: shape, except: room.id) {
             doubt = "This room landed on top of the \(under.name.lowercased()). The phone lost its place on the way here."
         } else if session.lost, !others.isEmpty {
@@ -220,7 +234,9 @@ struct ScanRoomView: View {
     private func keep(_ shape: RoomShape, _ photos: [Photo]) {
         saving = true
         let map = session.saveMap()
+        let new = isNew ? Room(id: room.id, name: name, kind: kind) : nil
         store.change(home.id) { home in
+            if let new { home.rooms.append(new) }
             home.finish(room.id, shape: shape, photos: photos)
             home.device = .current
             if let map { home.worldMap = map }

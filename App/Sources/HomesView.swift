@@ -5,6 +5,8 @@ struct HomesView: View {
     @EnvironmentObject private var store: HomeStore
     @State private var path: [UUID] = []
     @State private var adding = false
+    /// The home that was just made, which opens with the scanner.
+    @State private var new: UUID?
     @State private var deleting: HomeScan?
 
     var body: some View {
@@ -34,10 +36,11 @@ struct HomesView: View {
                     Button("New home", systemImage: "plus") { adding = true }
                 }
             }
-            .navigationDestination(for: UUID.self) { HomeView(id: $0) }
+            .navigationDestination(for: UUID.self) { HomeView(id: $0, startsScanning: $0 == new) }
             .sheet(isPresented: $adding) {
                 NewHomeView { home in
                     store.save(home)
+                    new = home.id
                     path = [home.id]
                 }
             }
@@ -65,39 +68,36 @@ private struct HomeRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(home.name).font(.headline)
-                Text(home.isComplete ? "Ready to send" : "\(home.rooms.count - home.waiting.count) of \(home.rooms.count) rooms done")
+                Text(progress)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }
     }
+
+    private var progress: String {
+        let done = home.rooms.filter { $0.shape != nil }.count
+        return home.isComplete ? "Ready to send" : done == 0 ? "Not scanned yet" : "\(done) \(done == 1 ? "room" : "rooms") scanned"
+    }
 }
 
-/// Names the home and lists its rooms before scanning starts, so a missing one shows up while someone is still there.
+/// Names the home, then goes straight to scanning.
 struct NewHomeView: View {
     let create: (HomeScan) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
-    @State private var counts: [RoomKind: Int] = [.living: 1, .kitchen: 1, .bedroom: 1, .bathroom: 1, .hall: 1]
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Address or name") {
+                Section {
                     TextField("12 Oak Street", text: $name)
                         .textContentType(.fullStreetAddress)
-                }
-                Section {
-                    ForEach(RoomKind.allCases, id: \.self) { kind in
-                        Stepper(value: Binding(get: { counts[kind] ?? 0 }, set: { counts[kind] = $0 }), in: 0 ... 12) {
-                            LabeledContent(kind.title, value: "\(counts[kind] ?? 0)")
-                        }
-                    }
                 } header: {
-                    Text("Rooms")
+                    Text("Address or name")
                 } footer: {
-                    Text("Count every space a buyer would walk into, including closets, laundry and stairs. You can change this later.")
+                    Text("Next you scan one room after another. You can name the rooms afterwards.")
                 }
             }
             .navigationTitle("New home")
@@ -105,11 +105,11 @@ struct NewHomeView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
-                        create(HomeScan(name: name.trimmingCharacters(in: .whitespaces), rooms: roomList(counts)))
+                    Button("Start scanning") {
+                        create(HomeScan(name: name.trimmingCharacters(in: .whitespaces)))
                         dismiss()
                     }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || roomList(counts).isEmpty)
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
         }

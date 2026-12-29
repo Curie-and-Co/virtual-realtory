@@ -6,16 +6,31 @@ struct PlanView: View {
     let rooms: [Room]
     /// Walls to point out, by number, when a single room is shown.
     var marked: [Int] = []
+    /// A door to point out.
+    var door: UUID?
+    var tapped: ((Room) -> Void)?
 
     var body: some View {
+        if let tapped {
+            GeometryReader { space in
+                plan.contentShape(Rectangle()).onTapGesture { spot in
+                    guard let scale = Scale(rooms, in: space.size) else { return }
+                    let point = scale.point(at: spot)
+                    // The smallest one, in case rooms lie on top of each other.
+                    let hit = rooms.filter { $0.shape.map { contains($0.outline, point) } ?? false }
+                    if let room = hit.min(by: { $0.shape!.width * $0.shape!.depth < $1.shape!.width * $1.shape!.depth }) { tapped(room) }
+                }
+            }
+        } else {
+            plan
+        }
+    }
+
+    private var plan: some View {
         Canvas { context, size in
             let shapes = rooms.compactMap { room in room.shape.map { (room, $0) } }
-            let corners = shapes.flatMap(\.1.outline)
-            guard let x0 = corners.map(\.x).min(), let x1 = corners.map(\.x).max(), let y0 = corners.map(\.y).min(), let y1 = corners.map(\.y).max() else { return }
-            let scale = min((size.width - 24) / max(x1 - x0, 1), (size.height - 24) / max(y1 - y0, 1))
-            let place = { (p: PlanPoint) in
-                CGPoint(x: size.width / 2 + (p.x - (x0 + x1) / 2) * scale, y: size.height / 2 - (p.y - (y0 + y1) / 2) * scale)
-            }
+            guard let scale = Scale(rooms, in: size) else { return }
+            let place = scale.place
             for (room, shape) in shapes {
                 var outline = Path()
                 outline.addLines(shape.outline.map(place))
@@ -30,16 +45,41 @@ struct PlanView: View {
                     let line = Path { $0.addLines([place(opening.start), place(opening.end)]) }
                     context.stroke(line, with: .color(Color(.secondarySystemGroupedBackground)), lineWidth: 5)
                     if opening.kind == .window { context.stroke(line, with: .color(.primary), lineWidth: 1) }
+                    if opening.id == door { context.stroke(line, with: .color(.orange), style: StrokeStyle(lineWidth: 8, lineCap: .round)) }
                 }
                 if rooms.count > 1 {
                     let label = context.resolve(Text(room.name).font(.caption2.weight(.medium)))
                     let spot = place(shape.labelSpot)
-                    if label.measure(in: size).width < shape.width * scale { context.draw(label, at: spot) }
+                    if label.measure(in: size).width < shape.width * scale.size { context.draw(label, at: spot) }
                 }
             }
         }
         .accessibilityElement()
         .accessibilityLabel("Floor plan of \(rooms.filter { $0.shape != nil }.map(\.name).formatted())")
+    }
+}
+
+/// Fits rooms into a picture.
+private struct Scale {
+    let size: Double
+    private let middle: PlanPoint
+    private let center: CGPoint
+
+    init?(_ rooms: [Room], in space: CGSize) {
+        let corners = rooms.compactMap(\.shape).flatMap(\.outline)
+        guard let x0 = corners.map(\.x).min(), let x1 = corners.map(\.x).max(), let y0 = corners.map(\.y).min(), let y1 = corners.map(\.y).max() else { return nil }
+        size = min((space.width - 24) / max(x1 - x0, 1), (space.height - 24) / max(y1 - y0, 1))
+        middle = PlanPoint((x0 + x1) / 2, (y0 + y1) / 2)
+        center = CGPoint(x: space.width / 2, y: space.height / 2)
+        guard size > 0 else { return nil }
+    }
+
+    func place(_ p: PlanPoint) -> CGPoint {
+        CGPoint(x: center.x + (p.x - middle.x) * size, y: center.y - (p.y - middle.y) * size)
+    }
+
+    func point(at spot: CGPoint) -> PlanPoint {
+        PlanPoint(middle.x + (spot.x - center.x) / size, middle.y - (spot.y - center.y) / size)
     }
 }
 
